@@ -1,10 +1,8 @@
-# Render Blueprint — arbiter service + Postgres (free tier).
-#
-# Free-tier caveats:
-#   - the web service SLEEPS after 15 min idle (~1 min cold start on next hit)
-#   - the free Postgres EXPIRES 30 days after creation (14-day grace)
-# Acceptable for a testnet demo; swap in an external Postgres (Neon, etc) and
-# set DATABASE_URL as a secret for anything longer-lived.
+# Render Blueprint - arbiter web service (free tier) with externally managed PostgreSQL.
+# The service sleeps after idle; configure DATABASE_URL securely in Render.
+# Do not declare an expiring free Render database here: the backend, arbiter,
+# and bot use an explicitly managed shared Testnet database.
+# On existing Blueprint updates, sync: false preserves the configured secret.
 
 services:
   - type: web
@@ -36,16 +34,10 @@ services:
       - key: CORS_ORIGIN
         value: "https://stellarcade.xyz"
       - key: DATABASE_URL
-        fromDatabase:
-          name: stellarcade-arbiter-db
-          property: connectionString
+        sync: false
       # Required — the arbiter refuses to boot in production without this
       # (security-audit.md H1). Set as a real secret in the Render
       # dashboard after the Blueprint is synced; sync: false means Render
       # won't overwrite a manually-set value on redeploy.
       - key: ARBITER_API_KEYS
         sync: false
-
-databases:
-  - name: stellarcade-arbiter-db
-    plan: free
